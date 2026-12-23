@@ -547,7 +547,36 @@ class RedisCollection(RedisBytesCollection):
             )
 
 
+#: The Redis command that does for any key what an option of SET does for a string.
+_EXPIRY_COMMANDS = dict(ex="expire", px="pexpire", exat="expireat", pxat="pexpireat")
+
+
 class RedisPersister(RedisCollection, RedisBytesPersister):
+    def _set_list(self, k, values):
+        """Replace ``k`` by a list, atomically, with ``write_kwargs`` as SET has them."""
+        options = {name: v for name, v in self.write_kwargs.items() if v is not None}
+        nx, xx, keepttl = (options.get(name) for name in ("nx", "xx", "keepttl"))
+        depends_on_old = bool(nx or xx or keepttl)
+
+        def write(pipe):
+            old_pttl = -2  # as PTTL says: -2 if there is no key, -1 if it doesn't expire
+            if depends_on_old:
+                old_pttl = pipe.pttl(k)
+                exists = old_pttl != -2
+                if (nx and exists) or (xx and not exists):
+                    return
+                pipe.multi()
+            pipe.delete(k)
+            pipe.rpush(k, *values)
+            if keepttl and old_pttl >= 0:
+                pipe.pexpire(k, old_pttl)
+            for name, command in _EXPIRY_COMMANDS.items():
+                if name in options:
+                    getattr(pipe, command)(k, options[name])
+
+        # If the key is watched and changes meanwhile, ``write`` is run again.
+        self._source.transaction(write, *([k] if depends_on_old else []))
+
     def __setitem__(self, k, v):
         if isinstance(v, (bytearray, memoryview)):
             v = bytes(v)  # bytes-like: a redis string, not a list of ints
@@ -568,9 +597,6 @@ class RedisPersister(RedisCollection, RedisBytesPersister):
                     f"Can't store an empty list at {k!r}: Redis has no empty lists. "
                     "Use `del store[k]` to remove the key."
                 )
-            with self._source.pipeline(transaction=True) as pipe:  # atomic replace
-                pipe.delete(k)
-                pipe.rpush(k, *values)
-                pipe.execute()
+            self._set_list(k, values)
         else:  # str, bytes, numbers...: stored as a redis string
             return super().__setitem__(k, v)
