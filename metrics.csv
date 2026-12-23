@@ -1,8 +1,10 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T15:51:38.741762Z
-commit_sha,b249ca98c9570828e7a2ca6ea653b6dd342dc21f
-commit_message,Merge 370616727def058ca41bdd582c556e583fcc99e3 into 82ee264a162ded058dacbf364ec22d6aaca8e892
+timestamp,2026-12-23T15:52:19.475075Z
+commit_sha,370616727def058ca41bdd582c556e583fcc99e3
+commit_message,"write_kwargs hold for lists too
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
 metrics.umpyre_stats.num_functions,11437
 metrics.umpyre_stats.num_classes,2206
@@ -18,9 +20,9 @@ metrics.umpyre_stats.mean_lines_per_function,14.348955145580135
 metrics.umpyre_stats.files_analyzed,768
 metrics.umpyre_stats.pypi_version,0.0.11
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-23T15:49:48Z
+metrics.workflow_status.last_success_timestamp,2026-12-23T15:51:46Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/redisdol/actions/runs/51373201065
+metrics.workflow_status.run_url,https://github.com/i2mint/redisdol/actions/runs/51373700969
 metrics.workflow_status.total_runs_analyzed,10
 metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
@@ -33,4 +35,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,2.8804521560668945
+collection_duration_seconds,3.354748010635376
