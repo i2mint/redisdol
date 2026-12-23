@@ -1,36 +1,37 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T16:02:14.759985Z
-commit_sha,4a1786282f98843007daaf03cfb74dad07831ce3
-commit_message,Merge b4f56dd3ffbc5542beba4f980e6317b41cb74175 into 82ee264a162ded058dacbf364ec22d6aaca8e892
+timestamp,2026-12-23T16:06:57.247183Z
+commit_sha,72e3d268e918acefa4256be794b11e67f680f396
+commit_message,"Check every expiry before the old value is touched
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
 metrics.umpyre_stats.num_functions,48
 metrics.umpyre_stats.num_classes,9
-metrics.umpyre_stats.total_lines,838
-metrics.umpyre_stats.empty_lines,146
-metrics.umpyre_stats.comment_lines,62
+metrics.umpyre_stats.total_lines,856
+metrics.umpyre_stats.empty_lines,148
+metrics.umpyre_stats.comment_lines,63
 metrics.umpyre_stats.docs_lines,145
-metrics.umpyre_stats.function_lines,505
-metrics.umpyre_stats.empty_lines_ratio,0.17422434367541767
-metrics.umpyre_stats.comment_lines_ratio,0.07398568019093078
-metrics.umpyre_stats.function_lines_ratio,0.6026252983293556
-metrics.umpyre_stats.mean_lines_per_function,10.520833333333334
+metrics.umpyre_stats.function_lines,518
+metrics.umpyre_stats.empty_lines_ratio,0.17289719626168223
+metrics.umpyre_stats.comment_lines_ratio,0.07359813084112149
+metrics.umpyre_stats.function_lines_ratio,0.6051401869158879
+metrics.umpyre_stats.mean_lines_per_function,10.791666666666666
 metrics.umpyre_stats.files_analyzed,6
 metrics.umpyre_stats.pypi_version,0.0.11
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-23T15:51:46Z
+metrics.workflow_status.last_success_timestamp,2026-12-23T16:02:24Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/redisdol/actions/runs/51373700969
+metrics.workflow_status.run_url,https://github.com/i2mint/redisdol/actions/runs/51375988109
 metrics.workflow_status.total_runs_analyzed,10
 metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
 metrics.wily.total_loc,0
 metrics.wily.files_analyzed,0
-metrics.wily.error,"wily build failed: [31mFailed to setup archiver: 'Dirty repository, make sure you commit/stash files first'[0m
-"
+metrics.wily.error,wily not installed
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,0.9756264686584473
+collection_duration_seconds,0.5162978172302246
