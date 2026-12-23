@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 0.9265687465667725,
-  "commit_message": "Refuse what SET refuses before touching the old value\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "b4f56dd3ffbc5542beba4f980e6317b41cb74175",
+  "collection_duration_seconds": 0.9756264686584473,
+  "commit_message": "Merge b4f56dd3ffbc5542beba4f980e6317b41cb74175 into 82ee264a162ded058dacbf364ec22d6aaca8e892",
+  "commit_sha": "4a1786282f98843007daaf03cfb74dad07831ce3",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T16:02:06.258199Z",
+  "timestamp": "2026-12-23T16:02:14.759985Z",
   "workflow_status": {}
 }
