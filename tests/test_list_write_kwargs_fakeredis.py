@@ -1,6 +1,7 @@
 """``write_kwargs`` holds for lists as it does for strings."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
+from time import time
 
 import pytest
 from fakeredis import FakeRedis
@@ -21,7 +22,19 @@ def _store(source, **write_kwargs):
 
 
 @pytest.mark.parametrize("value", ["text", ["a", "b"]])
-@pytest.mark.parametrize("write_kwargs", [dict(ex=100), dict(px=100_000)])
+@pytest.mark.parametrize(
+    "write_kwargs",
+    [
+        dict(ex=100),
+        dict(px=100_000),
+        dict(ex=timedelta(seconds=100)),
+        dict(px=timedelta(seconds=100)),
+        dict(exat=int(time()) + 100),
+        dict(pxat=(int(time()) + 100) * 1000),
+        dict(exat=datetime.now(timezone.utc) + timedelta(seconds=100)),
+        dict(pxat=datetime.now(timezone.utc) + timedelta(seconds=100)),
+    ],
+)
 def test_an_expiry_is_set(source, value, write_kwargs):
     _store(source, **write_kwargs)["k"] = value
     assert 90 < source.ttl("k") <= 100
@@ -65,6 +78,12 @@ def test_a_list_is_replaced(source):
         dict(ex="abc"),
         dict(px=0),
         dict(ex=timedelta(milliseconds=5)),
+        dict(px=2**63),
+        dict(exat=time() + 100.5),
+        dict(pxat=(time() + 100) * 1000),
+        dict(exat=0),
+        dict(exat="abc"),
+        dict(exat=datetime(1950, 1, 1, tzinfo=timezone.utc)),
         dict(ex=1, px=1),
         dict(ex=1, keepttl=True),
         dict(nx=True, xx=True),

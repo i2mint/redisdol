@@ -552,13 +552,27 @@ class RedisCollection(RedisBytesCollection):
 _EXPIRY_COMMANDS = dict(ex="expire", px="pexpire", exat="expireat", pxat="pexpireat")
 
 
-def _is_past_or_now(name, value) -> bool:
-    """Whether SET refuses this value of an expiry option for not being positive."""
-    if isinstance(value, datetime):
-        return False
-    if isinstance(value, timedelta):
-        value = value.total_seconds() * (1000 if name == "px" else 1)
-    return int(value) <= 0
+#: In milliseconds. SET refuses an expiry that overflows 64 bits; this is far below.
+_MAX_EXPIRY = 2**62
+
+
+def _expiry_number(name: str, value) -> int:
+    """The number that SET would send for an expiry option, or the error it would give."""
+    per_second = 1 if name in ("ex", "exat") else 1000
+    try:
+        if isinstance(value, timedelta):
+            number = int(value.total_seconds() * per_second)
+        elif isinstance(value, datetime):
+            number = int(value.timestamp() * per_second)
+        elif isinstance(value, (str, bytes)):
+            number = int(value)
+        else:
+            number = operator.index(value)  # refuses a float
+    except (TypeError, ValueError):
+        number = 0
+    if not 0 < number * 1000 // per_second < _MAX_EXPIRY:
+        raise ResponseError(f"invalid expire time: {name}={value!r}")
+    return number
 
 
 class RedisPersister(RedisCollection, RedisBytesPersister):
@@ -569,9 +583,14 @@ class RedisPersister(RedisCollection, RedisBytesPersister):
         # checks the options of a command as it is queued; this one is never sent.
         with self._source.pipeline() as never_executed:
             never_executed.set(k, b"", **options)
-        for name in _EXPIRY_COMMANDS:
-            if name in options and _is_past_or_now(name, options[name]):
-                raise ResponseError(f"invalid expire time: {name}={options[name]!r}")
+        options = {name: v for name, v in options.items() if v is not False}
+        expiries = {
+            name: _expiry_number(name, options.pop(name))
+            for name in _EXPIRY_COMMANDS
+            if name in options
+        }
+        if others := options.keys() - {"nx", "xx", "keepttl", "get"}:
+            raise TypeError(f"Not supported for a list: {', '.join(sorted(others))}")
         nx, xx, keepttl = (options.get(name) for name in ("nx", "xx", "keepttl"))
         depends_on_old = bool(nx or xx or keepttl)
 
@@ -587,9 +606,8 @@ class RedisPersister(RedisCollection, RedisBytesPersister):
             pipe.rpush(k, *values)
             if keepttl and old_pttl >= 0:
                 pipe.pexpire(k, old_pttl)
-            for name, command in _EXPIRY_COMMANDS.items():
-                if name in options:
-                    getattr(pipe, command)(k, options[name])
+            for name, number in expiries.items():
+                getattr(pipe, _EXPIRY_COMMANDS[name])(k, number)
 
         # If the key is watched and changes meanwhile, ``write`` is run again.
         self._source.transaction(write, *([k] if depends_on_old else []))
