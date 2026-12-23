@@ -1,0 +1,52 @@
+"""``write_kwargs`` holds for lists as it does for strings."""
+
+import pytest
+from fakeredis import FakeRedis
+
+from redisdol import RedisPersister, store_from_source
+
+
+@pytest.fixture
+def source():
+    return FakeRedis()
+
+
+def _store(source, **write_kwargs):
+    store = store_from_source(source, RedisPersister)
+    store.write_kwargs = write_kwargs
+    return store
+
+
+@pytest.mark.parametrize("value", ["text", ["a", "b"]])
+@pytest.mark.parametrize("write_kwargs", [dict(ex=100), dict(px=100_000)])
+def test_an_expiry_is_set(source, value, write_kwargs):
+    _store(source, **write_kwargs)["k"] = value
+    assert 90 < source.ttl("k") <= 100
+
+
+@pytest.mark.parametrize("value", ["text", ["a", "b"]])
+def test_nx_writes_only_a_new_key_and_xx_only_an_old_one(source, value):
+    _store(source, xx=True)["k"] = value
+    assert not source.exists("k")
+    _store(source, nx=True)["k"] = value
+    assert source.exists("k")
+    source.set("k", "old")
+    _store(source, nx=True)["k"] = value
+    assert source.get("k") == b"old"
+    _store(source, xx=True)["k"] = value
+    assert source.type("k") == (b"string" if value == "text" else b"list")
+
+
+@pytest.mark.parametrize("value", ["text", ["a", "b"]])
+@pytest.mark.parametrize("keepttl", [True, False])
+def test_the_old_expiry_is_kept_on_request_only(source, value, keepttl):
+    source.set("k", "old", ex=100)
+    _store(source, keepttl=keepttl)["k"] = value
+    assert (source.ttl("k") > 90) is keepttl
+
+
+def test_a_list_is_replaced(source):
+    store = _store(source)
+    store["k"] = ["a", "b"]
+    store["k"] = ["c"]
+    assert list(store["k"]) == [b"c"] and source.ttl("k") == -1
