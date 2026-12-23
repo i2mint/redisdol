@@ -3,7 +3,7 @@
 import operator
 import uuid
 from functools import wraps
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dol.base import Collection, KvReader, KvPersister, Store
 
 from redis import Redis
@@ -551,6 +551,13 @@ class RedisPersister(RedisCollection, RedisBytesPersister):
     def __setitem__(self, k, v):
         if isinstance(v, (bytearray, memoryview)):
             v = bytes(v)  # bytes-like: a redis string, not a list of ints
+        if isinstance(v, Mapping):
+            # Its iteration gives the keys only: storing that would lose the values.
+            raise TypeError(
+                f"Can't store a mapping ({type(v).__name__}) at {k!r}: only strings, "
+                "numbers and iterables of them. Serialize it first (e.g. with json.dumps, or a "
+                "value codec such as dol.ValueCodecs.json())."
+            )
         if isinstance(v, Iterable) and not isinstance(v, (str, bytes)):
             encode = _normalising_bytes_likes(self._list_codec("list_encode"))
             values = [encode(x) for x in v]  # also consumes one-shot iterables
