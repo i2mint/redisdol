@@ -2,7 +2,6 @@
 
 > redis with a simple (dict-like or list-like) interface
 
-
 ## Pages in this subsection
 
 - [redisdol](redisdol.html.md): redis with a simple (dict-like or list-like) interface
