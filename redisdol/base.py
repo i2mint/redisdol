@@ -555,7 +555,7 @@ class RedisPersister(RedisCollection, RedisBytesPersister):
             # Its iteration gives the keys only: storing that would lose the values.
             raise TypeError(
                 f"Can't store a mapping ({type(v).__name__}) at {k!r}: only strings, "
-                "numbers and lists. Serialize it first (e.g. with json.dumps, or a "
+                "numbers and iterables of them. Serialize it first (e.g. with json.dumps, or a "
                 "value codec such as dol.ValueCodecs.json())."
             )
         if isinstance(v, Iterable) and not isinstance(v, (str, bytes)):
