@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 3.354748010635376,
-  "commit_message": "write_kwargs hold for lists too\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "370616727def058ca41bdd582c556e583fcc99e3",
+  "collection_duration_seconds": 0.9265687465667725,
+  "commit_message": "Refuse what SET refuses before touching the old value\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "b4f56dd3ffbc5542beba4f980e6317b41cb74175",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,19 +11,19 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 17626,
-      "comment_lines_ratio": 0.05244490993376695,
-      "docs_lines": 41887,
-      "empty_lines": 44402,
-      "empty_lines_ratio": 0.13211499437643937,
-      "files_analyzed": 768,
-      "function_lines": 164109,
-      "function_lines_ratio": 0.4882946626756247,
-      "mean_lines_per_function": 14.348955145580135,
-      "num_classes": 2206,
-      "num_functions": 11437,
+      "comment_lines": 62,
+      "comment_lines_ratio": 0.07398568019093078,
+      "docs_lines": 145,
+      "empty_lines": 146,
+      "empty_lines_ratio": 0.17422434367541767,
+      "files_analyzed": 6,
+      "function_lines": 505,
+      "function_lines_ratio": 0.6026252983293556,
+      "mean_lines_per_function": 10.520833333333334,
+      "num_classes": 9,
+      "num_functions": 48,
       "pypi_version": "0.0.11",
-      "total_lines": 336086
+      "total_lines": 838
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T15:52:19.475075Z",
+  "timestamp": "2026-12-23T16:02:06.258199Z",
   "workflow_status": {}
 }
