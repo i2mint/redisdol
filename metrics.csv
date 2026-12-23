@@ -1,26 +1,26 @@
 metric,value
 schema_version,1.0
-timestamp,2026-11-21T18:22:21.233068Z
-commit_sha,93b20d6d7bc61203236e25cfaa059f11ae386982
-commit_message,Use the encoder/decoder keywords of wrap_kvs (dol 0.4 deprecates X_of_Y) (#17)
+timestamp,2026-12-23T15:30:05.622214Z
+commit_sha,791fc1e664e496cb86b8dbd573bcb7973407bca3
+commit_message,Merge 0cb370b0e0a46148d23134ab930c199ca7c26151 into 3efee4b31695e801e8e952ae4c1b28846a32ffa6
 python_version,3.10
-metrics.umpyre_stats.num_functions,11313
-metrics.umpyre_stats.num_classes,2191
-metrics.umpyre_stats.total_lines,333160
-metrics.umpyre_stats.empty_lines,43946
-metrics.umpyre_stats.comment_lines,17396
-metrics.umpyre_stats.docs_lines,41312
-metrics.umpyre_stats.function_lines,162147
-metrics.umpyre_stats.empty_lines_ratio,0.13190659142754232
-metrics.umpyre_stats.comment_lines_ratio,0.052215151878977066
-metrics.umpyre_stats.function_lines_ratio,0.4866940809220795
-metrics.umpyre_stats.mean_lines_per_function,14.332802970034473
-metrics.umpyre_stats.files_analyzed,766
-metrics.umpyre_stats.pypi_version,0.0.9
+metrics.umpyre_stats.num_functions,11435
+metrics.umpyre_stats.num_classes,2206
+metrics.umpyre_stats.total_lines,336039
+metrics.umpyre_stats.empty_lines,44394
+metrics.umpyre_stats.comment_lines,17623
+metrics.umpyre_stats.docs_lines,41869
+metrics.umpyre_stats.function_lines,164058
+metrics.umpyre_stats.empty_lines_ratio,0.1321096658423576
+metrics.umpyre_stats.comment_lines_ratio,0.05244331759111294
+metrics.umpyre_stats.function_lines_ratio,0.4882111897726157
+metrics.umpyre_stats.mean_lines_per_function,14.347004809794491
+metrics.umpyre_stats.files_analyzed,768
+metrics.umpyre_stats.pypi_version,0.0.10
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-11-21T18:21:06Z
+metrics.workflow_status.last_success_timestamp,2026-11-21T18:23:22Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/redisdol/actions/runs/44934920746
+metrics.workflow_status.run_url,https://github.com/i2mint/redisdol/actions/runs/44935215302
 metrics.workflow_status.total_runs_analyzed,10
 metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
@@ -36,4 +36,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,4.358715534210205
+collection_duration_seconds,3.8875510692596436
