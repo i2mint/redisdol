@@ -1,7 +1,10 @@
 """``write_kwargs`` holds for lists as it does for strings."""
 
+from datetime import timedelta
+
 import pytest
 from fakeredis import FakeRedis
+from redis.exceptions import RedisError
 
 from redisdol import RedisPersister, store_from_source
 
@@ -50,3 +53,26 @@ def test_a_list_is_replaced(source):
     store["k"] = ["a", "b"]
     store["k"] = ["c"]
     assert list(store["k"]) == [b"c"] and source.ttl("k") == -1
+
+
+@pytest.mark.parametrize("value", ["text", ["a", "b"]])
+@pytest.mark.parametrize(
+    "write_kwargs",
+    [
+        dict(ex=0),
+        dict(ex=-1),
+        dict(ex=1.5),
+        dict(ex="abc"),
+        dict(px=0),
+        dict(ex=timedelta(milliseconds=5)),
+        dict(ex=1, px=1),
+        dict(ex=1, keepttl=True),
+        dict(nx=True, xx=True),
+        dict(no_such_option=1),
+    ],
+)
+def test_options_that_set_refuses_leave_the_old_value(source, value, write_kwargs):
+    source.set("k", "old", ex=100)
+    with pytest.raises((RedisError, TypeError)):
+        _store(source, **write_kwargs)["k"] = value
+    assert source.get("k") == b"old" and source.ttl("k") > 90

@@ -2,6 +2,7 @@
 
 import operator
 import uuid
+from datetime import datetime, timedelta
 from functools import wraps
 from collections.abc import Iterable, Mapping
 from dol.base import Collection, KvReader, KvPersister, Store
@@ -551,10 +552,26 @@ class RedisCollection(RedisBytesCollection):
 _EXPIRY_COMMANDS = dict(ex="expire", px="pexpire", exat="expireat", pxat="pexpireat")
 
 
+def _is_past_or_now(name, value) -> bool:
+    """Whether SET refuses this value of an expiry option for not being positive."""
+    if isinstance(value, datetime):
+        return False
+    if isinstance(value, timedelta):
+        value = value.total_seconds() * (1000 if name == "px" else 1)
+    return int(value) <= 0
+
+
 class RedisPersister(RedisCollection, RedisBytesPersister):
     def _set_list(self, k, values):
         """Replace ``k`` by a list, atomically, with ``write_kwargs`` as SET has them."""
         options = {name: v for name, v in self.write_kwargs.items() if v is not None}
+        # What SET would refuse is refused before the old value is touched. The client
+        # checks the options of a command as it is queued; this one is never sent.
+        with self._source.pipeline() as never_executed:
+            never_executed.set(k, b"", **options)
+        for name in _EXPIRY_COMMANDS:
+            if name in options and _is_past_or_now(name, options[name]):
+                raise ResponseError(f"invalid expire time: {name}={options[name]!r}")
         nx, xx, keepttl = (options.get(name) for name in ("nx", "xx", "keepttl"))
         depends_on_old = bool(nx or xx or keepttl)
 
