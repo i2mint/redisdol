@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 0.5870609283447266,
-  "commit_message": "Merge 5d3b541b4fcaa103b5093c4869247ddc4dd4a296 into 82ee264a162ded058dacbf364ec22d6aaca8e892",
-  "commit_sha": "f8a572111ad3229e1e2584379e8fe0db723919cc",
+  "collection_duration_seconds": 0.6401617527008057,
+  "commit_message": "Look again when a kept expiry is about to end\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "ffe2a025af5bf20c5d32ba8f728bc0c42412ae40",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -12,35 +12,35 @@
     },
     "umpyre_stats": {
       "comment_lines": 63,
-      "comment_lines_ratio": 0.07283236994219654,
+      "comment_lines_ratio": 0.07249712313003452,
       "docs_lines": 146,
       "empty_lines": 146,
-      "empty_lines_ratio": 0.16878612716763006,
+      "empty_lines_ratio": 0.16800920598388952,
       "files_analyzed": 6,
-      "function_lines": 533,
-      "function_lines_ratio": 0.6161849710982659,
-      "mean_lines_per_function": 11.104166666666666,
+      "function_lines": 538,
+      "function_lines_ratio": 0.619102416570771,
+      "mean_lines_per_function": 11.208333333333334,
       "num_classes": 9,
       "num_functions": 48,
       "pypi_version": "0.0.11",
-      "total_lines": 865
+      "total_lines": 869
     },
     "wily": {
-      "cyclomatic_avg": 2.834710743801653,
+      "cyclomatic_avg": 2.813008130081301,
       "files_analyzed": 9,
-      "maintainability_index": 68.87640736702623,
-      "total_loc": 1664
+      "maintainability_index": 69.15760436147775,
+      "total_loc": 1688
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-24T08:08:46Z",
+      "last_success_timestamp": "2026-12-24T08:15:27Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/redisdol/actions/runs/51542298819",
+      "run_url": "https://github.com/i2mint/redisdol/actions/runs/51543329429",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-24T08:15:19.241911Z",
+  "timestamp": "2026-12-24T08:19:09.572644Z",
   "workflow_status": {}
 }
