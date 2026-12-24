@@ -1,6 +1,7 @@
 """Base objects for redisdol"""
 
 import operator
+import time
 import uuid
 from datetime import datetime, timedelta
 from functools import wraps
@@ -552,10 +553,6 @@ class RedisCollection(RedisBytesCollection):
 _EXPIRY_COMMANDS = dict(ex="expire", px="pexpire", exat="expireat", pxat="pexpireat")
 
 
-#: In milliseconds. SET refuses an expiry that overflows 64 bits; this is far below.
-_MAX_EXPIRY = 2**62
-
-
 def _expiry_number(name: str, value) -> int:
     """The number that SET would send for an expiry option, or the error it would give."""
     per_second = 1 if name in ("ex", "exat") else 1000
@@ -576,19 +573,21 @@ def _expiry_number(name: str, value) -> int:
                 number = 0
     except (OverflowError, ValueError):
         number = 0
-    if not 0 < number * 1000 // per_second < _MAX_EXPIRY:
+    now = 0 if is_moment else int(time.time() * 1000)
+    if not 0 < number * 1000 // per_second < 2**63 - now:  # the moment, in ms
         raise ResponseError(f"invalid expire time: {name}={value!r}")
     return number
 
 
 class RedisPersister(RedisCollection, RedisBytesPersister):
     def _set_list(self, k, values):
-        """Replace ``k`` by a list, atomically, with ``write_kwargs`` as SET has them."""
+        """Replace ``k`` by a list, atomically, with ``write_kwargs`` as SET has them
+        (but ``get``, which has no effect: the old value is not returned)."""
         options = {name: v for name, v in self.write_kwargs.items() if v is not None}
         # What SET would refuse is refused before the old value is touched. The client
         # checks the options of a command as it is queued; this one is never sent.
         with self._source.pipeline() as never_executed:
-            never_executed.set(k, b"", **options)
+            never_executed.set(k, b"", **self.write_kwargs)
         flags = ("nx", "xx", "keepttl", "get")
         options = {name: v for name, v in options.items() if name not in flags or v}
         expiries = {
@@ -602,7 +601,7 @@ class RedisPersister(RedisCollection, RedisBytesPersister):
         depends_on_old = bool(nx or xx or keepttl)
 
         def write(pipe):
-            old_pttl = -2  # as PTTL says: -2 if there is no key, -1 if it doesn't expire
+            start, old_pttl = time.monotonic(), -2  # as PTTL says: -2 if there is no key, -1 if it doesn't expire
             if depends_on_old:
                 old_pttl = pipe.pttl(k)
                 exists = old_pttl != -2
@@ -612,7 +611,9 @@ class RedisPersister(RedisCollection, RedisBytesPersister):
             pipe.delete(k)
             pipe.rpush(k, *values)
             if keepttl and old_pttl >= 0:
-                pipe.pexpire(k, old_pttl)
+                left = old_pttl - int((time.monotonic() - start) * 1000)
+                if left > 0:
+                    pipe.pexpire(k, left)
             for name, number in expiries.items():
                 getattr(pipe, _EXPIRY_COMMANDS[name])(k, number)
 

@@ -2,10 +2,11 @@
 
 from datetime import datetime, timedelta, timezone
 from enum import IntEnum
-from time import time
+from time import sleep, time
 
 import pytest
 from fakeredis import FakeRedis
+from redis.client import Pipeline
 from redis.exceptions import RedisError
 
 from redisdol import RedisPersister, store_from_source
@@ -96,6 +97,10 @@ class IntegerLike:
         dict(px=0),
         dict(ex=timedelta(milliseconds=5)),
         dict(px=2**63),
+        dict(px=2**63 - 1),
+        dict(ex=2**62),
+        dict(exat=2**62),
+        dict(bogus=None),
         dict(exat=time() + 100.5),
         dict(pxat=(time() + 100) * 1000),
         dict(exat=0),
@@ -124,3 +129,52 @@ def test_options_that_set_refuses_leave_the_old_value(source, value, write_kwarg
     with pytest.raises((RedisError, TypeError)):
         _store(source, **write_kwargs)["k"] = value
     assert source.get("k") == b"old" and source.ttl("k") > 90
+
+
+@pytest.mark.parametrize("value", ["text", ["a", "b"]])
+@pytest.mark.parametrize("write_kwargs", [dict(pxat=2**63 - 1), dict(ex=2**53)])
+def test_an_expiry_may_be_very_far(source, value, write_kwargs):
+    _store(source, **write_kwargs)["k"] = value
+    assert source.pttl("k") > 2**62
+
+
+@pytest.mark.parametrize("value", ["text", ["a", "b"]])
+def test_a_moment_is_to_the_millisecond(source, value):
+    moment = datetime.fromtimestamp(SOON + 1000.25, timezone.utc)
+    _store(source, pxat=moment)["k"] = value
+    assert source.pexpiretime("k") == (SOON + 1000) * 1000 + 250
+
+
+@pytest.fixture
+def after_the_first_pttl(monkeypatch):
+    """Call what is put in this list once the store has looked at the old expiry."""
+    calls, pttl = [], Pipeline.pttl
+
+    def pttl_then_calls(self, name):
+        result = pttl(self, name)
+        while calls:
+            calls.pop()()
+        return result
+
+    monkeypatch.setattr(Pipeline, "pttl", pttl_then_calls)
+    return calls
+
+
+def test_a_key_made_meanwhile_is_not_replaced_with_nx(source, after_the_first_pttl):
+    after_the_first_pttl.append(lambda: source.set("k", "other"))
+    _store(source, nx=True)["k"] = ["a"]
+    assert source.get("k") == b"other"
+
+
+def test_an_expiry_changed_meanwhile_is_the_one_kept(source, after_the_first_pttl):
+    source.set("k", "old", ex=1000)
+    after_the_first_pttl.append(lambda: source.expire("k", 100))
+    _store(source, keepttl=True)["k"] = ["a"]
+    assert 90 < source.ttl("k") <= 100
+
+
+def test_the_expiry_kept_does_not_drift(source, after_the_first_pttl):
+    source.set("k", "old", px=100_000)
+    after_the_first_pttl.append(lambda: sleep(0.2))
+    _store(source, keepttl=True)["k"] = ["a"]
+    assert source.pttl("k") <= 99_800
