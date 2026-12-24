@@ -605,7 +605,9 @@ class RedisPersister(RedisCollection, RedisBytesPersister):
 
         def write(pipe):
             start = time.monotonic()
-            old_pttl = -2  # as PTTL says: -2 if there is no key, -1 if it doesn't expire
+            old_pttl = (
+                -2
+            )  # as PTTL says: -2 if there is no key, -1 if it doesn't expire
             if depends_on_old:
                 old_pttl = pipe.pttl(k)
                 exists = old_pttl != -2
