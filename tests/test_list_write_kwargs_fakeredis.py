@@ -1,6 +1,7 @@
 """``write_kwargs`` holds for lists as it does for strings."""
 
 from datetime import datetime, timedelta, timezone
+from enum import IntEnum
 from time import time
 
 import pytest
@@ -30,6 +31,8 @@ def _store(source, **write_kwargs):
         dict(ex=timedelta(seconds=100)),
         dict(px=timedelta(seconds=100)),
         dict(exat=int(time()) + 100),
+        dict(exat=str(int(time()) + 100)),
+        dict(ex="0100"),
         dict(pxat=(int(time()) + 100) * 1000),
         dict(exat=datetime.now(timezone.utc) + timedelta(seconds=100)),
         dict(pxat=datetime.now(timezone.utc) + timedelta(seconds=100)),
@@ -68,6 +71,20 @@ def test_a_list_is_replaced(source):
     assert list(store["k"]) == [b"c"] and source.ttl("k") == -1
 
 
+SOON = int(time()) + 100
+
+
+class Moment(IntEnum):
+    SOON = SOON
+
+
+class IntegerLike:
+    """As ``np.int64`` is: an integer for ``operator.index``, not an ``int``."""
+
+    def __index__(self):
+        return SOON
+
+
 @pytest.mark.parametrize("value", ["text", ["a", "b"]])
 @pytest.mark.parametrize(
     "write_kwargs",
@@ -84,6 +101,18 @@ def test_a_list_is_replaced(source):
         dict(exat=0),
         dict(exat="abc"),
         dict(exat=datetime(1950, 1, 1, tzinfo=timezone.utc)),
+        *(dict([(k, v)]) for k in ("ex", "px", "exat", "pxat") for v in (True, False)),
+        *(dict([(k, IntegerLike())]) for k in ("ex", "px", "exat", "pxat")),
+        dict(ex=Moment.SOON),
+        dict(exat=Moment.SOON),
+        dict(exat=f" {SOON} "),
+        dict(exat=f"+{SOON}"),
+        dict(exat=f"0{SOON}"),
+        dict(exat=f"{SOON:_}"),
+        dict(exat=f"0{SOON}".encode()),
+        dict(pxat=f"{SOON}_000"),
+        dict(exat=timedelta(seconds=SOON)),
+        dict(pxat=timedelta(seconds=SOON)),
         dict(ex=1, px=1),
         dict(ex=1, keepttl=True),
         dict(nx=True, xx=True),

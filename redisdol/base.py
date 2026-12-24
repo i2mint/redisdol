@@ -559,16 +559,22 @@ _MAX_EXPIRY = 2**62
 def _expiry_number(name: str, value) -> int:
     """The number that SET would send for an expiry option, or the error it would give."""
     per_second = 1 if name in ("ex", "exat") else 1000
+    is_moment = name in ("exat", "pxat")
+    number = 0
     try:
-        if isinstance(value, timedelta):
+        if isinstance(value, timedelta) and not is_moment:
             number = int(value.total_seconds() * per_second)
         elif isinstance(value, datetime):
             number = int(value.timestamp() * per_second)
+        elif type(value) is int:  # not a bool, an IntEnum nor a numpy integer
+            number = value
         elif isinstance(value, (str, bytes)):
             number = int(value)
-        else:
-            number = operator.index(value)  # refuses a float
-    except (TypeError, ValueError):
+            text = value.decode() if isinstance(value, bytes) else value
+            # The client sends the text of a moment as it is: the server reads "17" only
+            if is_moment and str(number) != text:
+                number = 0
+    except (OverflowError, ValueError):
         number = 0
     if not 0 < number * 1000 // per_second < _MAX_EXPIRY:
         raise ResponseError(f"invalid expire time: {name}={value!r}")
@@ -583,13 +589,14 @@ class RedisPersister(RedisCollection, RedisBytesPersister):
         # checks the options of a command as it is queued; this one is never sent.
         with self._source.pipeline() as never_executed:
             never_executed.set(k, b"", **options)
-        options = {name: v for name, v in options.items() if v is not False}
+        flags = ("nx", "xx", "keepttl", "get")
+        options = {name: v for name, v in options.items() if name not in flags or v}
         expiries = {
             name: _expiry_number(name, options.pop(name))
             for name in _EXPIRY_COMMANDS
             if name in options
         }
-        if others := options.keys() - {"nx", "xx", "keepttl", "get"}:
+        if others := options.keys() - set(flags):
             raise TypeError(f"Not supported for a list: {', '.join(sorted(others))}")
         nx, xx, keepttl = (options.get(name) for name in ("nx", "xx", "keepttl"))
         depends_on_old = bool(nx or xx or keepttl)
