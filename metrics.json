@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 0.6401617527008057,
-  "commit_message": "Look again when a kept expiry is about to end\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "ffe2a025af5bf20c5d32ba8f728bc0c42412ae40",
+  "collection_duration_seconds": 0.6416807174682617,
+  "commit_message": "Merge ffe2a025af5bf20c5d32ba8f728bc0c42412ae40 into 82ee264a162ded058dacbf364ec22d6aaca8e892",
+  "commit_sha": "c39f4d8f7b4637e72bb4b404656b9f05a45b2141",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-24T08:19:09.572644Z",
+  "timestamp": "2026-12-24T08:19:15.189541Z",
   "workflow_status": {}
 }

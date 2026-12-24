@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 0.6416807174682617,
+  "commit_message": "Merge ffe2a025af5bf20c5d32ba8f728bc0c42412ae40 into 82ee264a162ded058dacbf364ec22d6aaca8e892",
+  "commit_sha": "c39f4d8f7b4637e72bb4b404656b9f05a45b2141",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 63,
+      "comment_lines_ratio": 0.07249712313003452,
+      "docs_lines": 146,
+      "empty_lines": 146,
+      "empty_lines_ratio": 0.16800920598388952,
+      "files_analyzed": 6,
+      "function_lines": 538,
+      "function_lines_ratio": 0.619102416570771,
+      "mean_lines_per_function": 11.208333333333334,
+      "num_classes": 9,
+      "num_functions": 48,
+      "pypi_version": "0.0.11",
+      "total_lines": 869
+    },
+    "wily": {
+      "cyclomatic_avg": 2.813008130081301,
+      "files_analyzed": 9,
+      "maintainability_index": 69.15760436147775,
+      "total_loc": 1688
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-24T08:15:27Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/redisdol/actions/runs/51543329429",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-24T08:19:15.189541Z",
+  "workflow_status": {}
+}
