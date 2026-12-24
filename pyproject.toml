@@ -93,6 +93,7 @@ convention = "google"
 minversion = "6.0"
 testpaths = [
     "redisdol",
+    "tests",
 ]
 doctest_optionflags = [
     "NORMALIZE_WHITESPACE",
