@@ -10,7 +10,7 @@
 - [redisdol.base](_autosummary/redisdol.base.html.md): Base objects for redisdol
 - [redisdol.stores](_autosummary/redisdol.stores.html.md): Ready made convenience Redis stores
 - [redisdol.util](_autosummary/redisdol.util.html.md): Utils for redisdol
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 15:47 UTC from commit c955d53 on branch master, for redis...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 08:21 UTC from commit 6cd8deb on branch master, for redis...
 
 ## Optional
 

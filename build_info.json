@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T15:47:46Z",
+  "built_at": "2026-12-24T08:21:40Z",
   "package": {
     "name": "redisdol",
-    "version": "0.0.10",
+    "version": "0.0.11",
     "display_name": "redisdol",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "c955d53a2d459f3b97a35909fb9bd01b25fe617d",
-    "short_commit": "c955d53",
+    "commit": "6cd8debd267159c843f7d8407876ec34e08022ce",
+    "short_commit": "6cd8deb",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/redisdol",
-    "commit_url": "https://github.com/i2mint/redisdol/commit/c955d53a2d459f3b97a35909fb9bd01b25fe617d",
+    "commit_url": "https://github.com/i2mint/redisdol/commit/6cd8debd267159c843f7d8407876ec34e08022ce",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/redisdol",
-    "sha": "c955d53a2d459f3b97a35909fb9bd01b25fe617d",
+    "sha": "6cd8debd267159c843f7d8407876ec34e08022ce",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51372738504",
-    "run_url": "https://github.com/i2mint/redisdol/actions/runs/51372738504",
+    "run_id": "51544304128",
+    "run_url": "https://github.com/i2mint/redisdol/actions/runs/51544304128",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.28",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.11",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/redisdol && cd redisdol\ngit checkout c955d53a2d459f3b97a35909fb9bd01b25fe617d\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/redisdol && cd redisdol\ngit checkout 6cd8debd267159c843f7d8407876ec34e08022ce\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.10) is behind the latest release on PyPI (0.0.11): `pip install redisdol` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }
