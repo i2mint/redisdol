@@ -178,3 +178,23 @@ def test_the_expiry_kept_does_not_drift(source, after_the_first_pttl):
     after_the_first_pttl.append(lambda: sleep(0.2))
     _store(source, keepttl=True)["k"] = ["a"]
     assert source.pttl("k") <= 99_800
+
+
+def test_a_late_answer_does_not_lose_the_expiry(source, monkeypatch):
+    source.set("k", "old", px=100_000)
+    answers, pttl = [100], Pipeline.pttl
+
+    def late_pttl(self, name):  # the first answer is over by the time it is read
+        sleep(0.15 if answers else 0)
+        return answers.pop() if answers else pttl(self, name)
+
+    monkeypatch.setattr(Pipeline, "pttl", late_pttl)
+    _store(source, keepttl=True)["k"] = ["a"]
+    assert 90_000 < source.pttl("k") <= 100_000
+
+
+def test_a_key_that_expired_meanwhile_leaves_no_expiry(source, after_the_first_pttl):
+    source.set("k", "old", px=50)
+    after_the_first_pttl.append(lambda: sleep(0.1))
+    _store(source, keepttl=True)["k"] = ["a"]
+    assert list(_store(source)["k"]) == [b"a"] and source.pttl("k") == -1

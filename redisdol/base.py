@@ -9,7 +9,7 @@ from collections.abc import Iterable, Mapping
 from dol.base import Collection, KvReader, KvPersister, Store
 
 from redis import Redis
-from redis.exceptions import ResponseError
+from redis.exceptions import ResponseError, WatchError
 
 
 def _identity(x):
@@ -583,13 +583,16 @@ class RedisPersister(RedisCollection, RedisBytesPersister):
     def _set_list(self, k, values):
         """Replace ``k`` by a list, atomically, with ``write_kwargs`` as SET has them
         (but ``get``, which has no effect: the old value is not returned)."""
-        options = {name: v for name, v in self.write_kwargs.items() if v is not None}
         # What SET would refuse is refused before the old value is touched. The client
         # checks the options of a command as it is queued; this one is never sent.
         with self._source.pipeline() as never_executed:
             never_executed.set(k, b"", **self.write_kwargs)
         flags = ("nx", "xx", "keepttl", "get")
-        options = {name: v for name, v in options.items() if name not in flags or v}
+        options = {
+            name: v
+            for name, v in self.write_kwargs.items()
+            if v is not None and (v or name not in flags)
+        }
         expiries = {
             name: _expiry_number(name, options.pop(name))
             for name in _EXPIRY_COMMANDS
@@ -601,19 +604,21 @@ class RedisPersister(RedisCollection, RedisBytesPersister):
         depends_on_old = bool(nx or xx or keepttl)
 
         def write(pipe):
-            start, old_pttl = time.monotonic(), -2  # as PTTL says: -2 if there is no key, -1 if it doesn't expire
+            start = time.monotonic()
+            old_pttl = -2  # as PTTL says: -2 if there is no key, -1 if it doesn't expire
             if depends_on_old:
                 old_pttl = pipe.pttl(k)
                 exists = old_pttl != -2
                 if (nx and exists) or (xx and not exists):
                     return
+                left = old_pttl - int((time.monotonic() - start) * 1000)
+                if keepttl and old_pttl >= 0 and left <= 0:
+                    raise WatchError  # it expires about now: look again
                 pipe.multi()
             pipe.delete(k)
             pipe.rpush(k, *values)
             if keepttl and old_pttl >= 0:
-                left = old_pttl - int((time.monotonic() - start) * 1000)
-                if left > 0:
-                    pipe.pexpire(k, left)
+                pipe.pexpire(k, left)
             for name, number in expiries.items():
                 getattr(pipe, _EXPIRY_COMMANDS[name])(k, number)
 
